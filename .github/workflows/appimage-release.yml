@@ -1,6 +1,3 @@
-Save as `.github/workflows/appimage-release.yml`. It uses the committed `appimage/build.sh` and uploads to an **existing release** whose tag matches the selected commit. Put the workflow on the default branch to enable manual runs.
-
-```yaml
 name: Build and upload AppImage
 
 on:
