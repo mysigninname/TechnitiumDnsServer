@@ -1,4 +1,4 @@
-name: Build and upload AppImage
+name: Build AppImage artifact
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Existing release tag pointing to the selected commit
+        description: Tag pointing to the commit to build
         required: true
         type: string
 
@@ -18,8 +18,6 @@ jobs:
   appimage:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    permissions:
-      contents: write
     defaults:
       run:
         working-directory: DnsServer
@@ -34,7 +32,6 @@ jobs:
 
       - name: Check release target
         env:
-          GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
         run: |
           set -eu
@@ -44,8 +41,6 @@ jobs:
             echo "The release tag must point to the selected commit." >&2
             exit 1
           }
-          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null
-
       - name: Check out TechnitiumLibrary
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -79,12 +74,9 @@ jobs:
           cd dist
           sha256sum Technitium-DNS-Server-x86_64.AppImage > Technitium-DNS-Server-x86_64.AppImage.sha256
 
-      - name: Upload to release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
-        run: |
-          gh release upload "$RELEASE_TAG" \
-            dist/Technitium-DNS-Server-x86_64.AppImage \
-            dist/Technitium-DNS-Server-x86_64.AppImage.sha256 \
-            --repo "$GITHUB_REPOSITORY"
+      - name: Upload AppImage artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: Technitium-DNS-Server-x86_64.AppImage
+          path: DnsServer/dist/Technitium-DNS-Server-x86_64.AppImage
+          if-no-files-found: error
